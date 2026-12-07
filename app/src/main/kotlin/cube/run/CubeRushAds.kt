@@ -19,6 +19,7 @@ object CubeRushAds {
     private const val REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
     @Volatile private var initialized = false
     @Volatile private var lastInterstitialAt = 0L
+    @Volatile private var rewardedShowing = false
     private const val INTERSTITIAL_COOLDOWN_MS = 90_000L
 
     fun initializeAfterSdk() {
@@ -77,12 +78,31 @@ object CubeRushAds {
     }
 
     /** Returns false when no rewarded ad is ready; never grants a reward in that case. */
-    fun showRewarded(activity: Activity, placement: String, onReward: (Int) -> Unit): Boolean {
-        if (activity.isFinishing || activity.isDestroyed) return false
-        val ad = runCatching { RewardedAdPreloader.pollAd(REWARDED_ID) }.getOrNull() ?: return false
+    fun showRewarded(
+        activity: Activity,
+        placement: String,
+        onReward: (Int) -> Unit,
+        onFinished: () -> Unit = {},
+    ): Boolean {
+        if (activity.isFinishing || activity.isDestroyed || rewardedShowing) return false
+        rewardedShowing = true
+        val ad = runCatching { RewardedAdPreloader.pollAd(REWARDED_ID) }.getOrNull()
+        if (ad == null) {
+            rewardedShowing = false
+            return false
+        }
+        var finished = false
+        fun finishOnce() {
+            if (finished) return
+            finished = true
+            rewardedShowing = false
+            activity.runOnUiThread { onFinished() }
+        }
         ad.adEventCallback = object : com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback {
+            override fun onAdDismissedFullScreenContent() = finishOnce()
             override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                 Log.w(TAG, "Rewarded ad failed at $placement: ${fullScreenContentError.message}")
+                finishOnce()
             }
         }
         return runCatching {
@@ -93,6 +113,7 @@ object CubeRushAds {
             true
         }.getOrElse {
             Log.w(TAG, "Rewarded show failed at $placement", it)
+            finishOnce()
             false
         }
     }
