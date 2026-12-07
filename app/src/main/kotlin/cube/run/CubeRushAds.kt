@@ -2,6 +2,7 @@ package cube.run
 
 import android.app.Activity
 import android.util.Log
+import android.os.SystemClock
 import com.google.android.libraries.ads.mobile.sdk.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.PreloadConfiguration
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
@@ -17,6 +18,8 @@ object CubeRushAds {
     private const val INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
     private const val REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
     @Volatile private var initialized = false
+    @Volatile private var lastInterstitialAt = 0L
+    private const val INTERSTITIAL_COOLDOWN_MS = 90_000L
 
     fun initializeAfterSdk() {
         if (initialized) return
@@ -42,12 +45,18 @@ object CubeRushAds {
             onFinished()
             return
         }
+        val now = SystemClock.elapsedRealtime()
+        if (lastInterstitialAt != 0L && now - lastInterstitialAt < INTERSTITIAL_COOLDOWN_MS) {
+            onFinished()
+            return
+        }
         val ad = runCatching { InterstitialAdPreloader.pollAd(INTERSTITIAL_ID) }.getOrNull()
         if (ad == null) {
             Log.d(TAG, "No interstitial available at $placement")
             onFinished()
             return
         }
+        lastInterstitialAt = now
         var finished = false
         fun finishOnce() {
             if (finished) return
