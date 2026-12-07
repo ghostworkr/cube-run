@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# Cancel stale builds so the newest source revision gets a runner first.
+concurrency:
+  group: cube-rush-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Branch / PR / manual builds: compile a debug APK as a build check.
   debug:
