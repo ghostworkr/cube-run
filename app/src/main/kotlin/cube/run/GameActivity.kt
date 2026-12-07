@@ -426,8 +426,11 @@ open class GameActivity : AndroidApplication() {
     }
 
     /** Reward callback is the only path that can grant in-game rewards. */
-    fun showPlacementRewarded(placement: String, onReward: (Int) -> Unit): Boolean =
-        CubeRushAds.showRewarded(this, placement, onReward)
+    fun showPlacementRewarded(
+        placement: String,
+        onReward: (Int) -> Unit,
+        onFinished: () -> Unit = {},
+    ): Boolean = CubeRushAds.showRewarded(this, placement, onReward, onFinished)
 
     private var handedToCrashScreen = false
 
