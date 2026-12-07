@@ -1,6 +1,6 @@
 # CUBE RUSH
 
-**CUBE RUSH** is a fast-paced, one-thumb 3D endless runner. Dodge obstacles, switch lanes, jump, slide and slam through an ever-faster neon track.
+**CUBE RUSH**, published under the **NextGenX** brand, is a fast-paced, one-thumb 3D endless runner. Dodge obstacles, switch lanes, jump, slide and slam through an ever-faster neon track.
 
 ## Gameplay
 - Swipe left or right to switch lanes.
@@ -8,6 +8,11 @@
 - Swipe down to slide under overhead bars.
 - Swipe down in mid-air to slam back to the ground.
 - Chase your best score as the track gets faster.
+
+## App identity
+- Brand: NextGenX
+- Android application ID: `com.nextgenx.cuberush`
+- Version: 1.0.1 (version code 21)
 
 ## Android build
 Build the Android app with:
