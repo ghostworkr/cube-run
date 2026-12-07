@@ -559,6 +559,14 @@ object Progress {
         return true
     }
 
+    /** A rewarded ad grants one revive stock, capped like shop purchases. */
+    @Synchronized fun grantAdRevive(): Boolean {
+        if (revives >= MAX_REVIVES) return false
+        revives += 1
+        prefs.edit().putInt("revives", revives).apply()
+        return true
+    }
+
     @Synchronized fun buyBubble(): Boolean {
         if (!spend(BUBBLE_PRICE)) return false
         bubbles = saturatedAdd(bubbles, 1)
