@@ -385,6 +385,14 @@ open class GameActivity : AndroidApplication() {
                     val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
                     val adSize = com.google.android.libraries.ads.mobile.sdk.banner.AdSize
                         .getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
+                    // Reserve the banner's real adaptive height so bottom HUD/menu controls
+                    // and level pages remain tappable instead of sitting underneath the ad.
+                    if (::hud.isInitialized) {
+                        (hud.layoutParams as? FrameLayout.LayoutParams)?.let { hudParams ->
+                            hudParams.bottomMargin = (adSize.height * resources.displayMetrics.density).toInt()
+                            hud.layoutParams = hudParams
+                        }
+                    }
                     val adView = com.google.android.libraries.ads.mobile.sdk.banner.AdView(this)
                     val container = FrameLayout(this).apply {
                         setBackgroundColor(android.graphics.Color.rgb(11, 16, 32))
