@@ -371,7 +371,11 @@ class Hud(private val activity: Activity, openingEntrance: Boolean = false, retu
         if (runStarted || pauseSheet != null || runOver != null) return
         if (voidPurchase != null) return // keep a purchased presentation intact
         val current = page
-        if (current is ShopView || current is WardrobeView || current is AchievementsView || current is SettingsView) current.navigateBack()
+        if (current is ShopView || current is WardrobeView || current is AchievementsView || current is SettingsView) {
+            current.navigateBack()
+        } else if (current == null) {
+            (activity as? GameActivity)?.showPlacementInterstitial("exit") { activity.finish() }
+        }
     }
 
     private fun pageOpen() = page != null || languageSheet != null || updateNotes != null || runStarted
@@ -755,6 +759,7 @@ class Hud(private val activity: Activity, openingEntrance: Boolean = false, retu
         )
         pauseSheet = sheet
         addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        (activity as? GameActivity)?.showPlacementInterstitial("pause")
         if (!animate) sheet.settleEntrance()
     }
 
@@ -769,9 +774,14 @@ class Hud(private val activity: Activity, openingEntrance: Boolean = false, retu
             (activity as GameActivity).returnToMenu()
             return
         }
-        SoundFx.play("whoosh", rate = 0.8f)
-        activity.startActivity(Intent(activity, activity.javaClass).putExtra(EXTRA_AUTOSTART, autoStart).putExtra(EXTRA_IDLE_BOT, idleBot))
-        activity.finish()
+        val launchNextRun = {
+            SoundFx.play("whoosh", rate = 0.8f)
+            activity.startActivity(Intent(activity, activity.javaClass).putExtra(EXTRA_AUTOSTART, autoStart).putExtra(EXTRA_IDLE_BOT, idleBot))
+            activity.finish()
+        }
+        if (autoStart) (activity as? GameActivity)?.showPlacementInterstitial("between_runs", launchNextRun)
+            ?: launchNextRun()
+        else launchNextRun()
     }
 
     private var restartBlocker: View? = null
@@ -841,6 +851,7 @@ class Hud(private val activity: Activity, openingEntrance: Boolean = false, retu
         )
         runOver = flow
         addView(flow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        (activity as? GameActivity)?.showPlacementInterstitial("game_over")
         // Results own the frame budget. Refresh the retained menu caches after returning,
         // so their construction does not compete with the count or celebration.
         removeCallbacks(prepareShop)
