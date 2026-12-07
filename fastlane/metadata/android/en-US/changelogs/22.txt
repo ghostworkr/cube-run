@@ -1,1 +1,1 @@
-CUBE RUSH 1.0.2 — Integrated Google Mobile Ads Next-Gen SDK with official test banner ads.\n
+CUBE RUSH 1.0.2 — Integrated Google Mobile Ads Next-Gen SDK with official test banner ads.
