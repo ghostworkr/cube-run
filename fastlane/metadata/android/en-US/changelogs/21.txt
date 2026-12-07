@@ -1,0 +1,1 @@
+CUBE RUSH 1.0.1 — First NextGenX-branded release. Updated app identity, Android package metadata and localized app name.\n
