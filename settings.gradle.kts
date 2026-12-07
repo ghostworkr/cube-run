@@ -11,7 +11,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "cube-run"
+rootProject.name = "cube-rush"
 include(":app")
 include(":bot")
 project(":bot").projectDir = file("tools/bot")
