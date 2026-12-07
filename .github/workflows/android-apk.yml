@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest main-branch APK build in the queue.
+concurrency:
+  group: cube-rush-android-apk-main
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
