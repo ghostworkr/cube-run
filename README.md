@@ -12,7 +12,10 @@
 ## App identity
 - Brand: NextGenX
 - Android application ID: `com.nextgenx.cuberush`
-- Version: 1.0.1 (version code 21)
+- Version: 1.0.2 (version code 22)
+
+## Ads
+Google Mobile Ads Next-Gen SDK is integrated with Google's official sample app and banner test IDs. Test ads only are enabled in this build; replace them with the app's own AdMob IDs and complete consent/privacy setup before production monetization.
 
 ## Android build
 Build the Android app with:
