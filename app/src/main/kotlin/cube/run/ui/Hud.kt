@@ -759,7 +759,7 @@ class Hud(private val activity: Activity, openingEntrance: Boolean = false, retu
         )
         pauseSheet = sheet
         addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        (activity as? GameActivity)?.showPlacementInterstitial("pause")
+        if (animate) (activity as? GameActivity)?.showPlacementInterstitial("pause")
         if (!animate) sheet.settleEntrance()
     }
 
