@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Cube Run</string>
+    <string name="app_name">CUBE RUSH</string>
     <string name="cd_sound">Ton</string>
     <string name="cd_haptics">Vibration</string>
     <string name="cd_dev">Entwicklermodus</string>
