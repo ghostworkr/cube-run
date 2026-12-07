@@ -291,37 +291,64 @@ class RunOverFlow(
             gravity = Gravity.CENTER
             clipChildren = false; clipToPadding = false
         }
+        var doubleInFlight = false
+        var doubleClaimed = false
         if (coins > 0) {
             lateinit var doubleButton: View
             doubleButton = kit.button("DOUBLE COINS +$coins", Theme.GOLD, UiKit.Size.SMALL) {
-                doubleButton.isEnabled = false
-                val shown = (activity as? cube.run.GameActivity)?.showPlacementRewarded("double_reward") {
-                    Progress.addCoins(coins)
-                    (doubleButton as? TextView)?.text = "BONUS CLAIMED"
-                    android.widget.Toast.makeText(activity, "+$coins bonus coins", android.widget.Toast.LENGTH_SHORT).show()
-                } ?: false
-                if (!shown) {
-                    doubleButton.isEnabled = true
-                    android.widget.Toast.makeText(activity, "Ad not ready. Try again shortly.", android.widget.Toast.LENGTH_SHORT).show()
+                if (!doubleInFlight && !doubleClaimed) {
+                    doubleInFlight = true
+                    val shown = (activity as? cube.run.GameActivity)?.showPlacementRewarded(
+                        "double_reward",
+                        onReward = {
+                            doubleClaimed = true
+                            Progress.addCoins(coins)
+                            (doubleButton as? TextView)?.text = "BONUS CLAIMED"
+                            doubleButton.isEnabled = false
+                            android.widget.Toast.makeText(activity, "+$coins bonus coins", android.widget.Toast.LENGTH_SHORT).show()
+                        },
+                        onFinished = {
+                            doubleInFlight = false
+                            if (!doubleClaimed) doubleButton.isEnabled = true
+                        },
+                    ) ?: false
+                    if (!shown) {
+                        doubleInFlight = false
+                        doubleButton.isEnabled = true
+                        android.widget.Toast.makeText(activity, "Ad not ready. Try again shortly.", android.widget.Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             rewardActions.addView(doubleButton, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6f) })
         }
+        var reviveInFlight = false
+        var reviveClaimed = false
         if (Progress.revives < Progress.MAX_REVIVES) {
             lateinit var reviveButton: View
             reviveButton = kit.button("REVIVE & RESTART", Theme.MINT, UiKit.Size.SMALL) {
-                reviveButton.isEnabled = false
-                val shown = (activity as? cube.run.GameActivity)?.showPlacementRewarded("continue_revive") {
-                    if (Progress.grantAdRevive()) {
-                        android.widget.Toast.makeText(activity, "Revive ready for your next run", android.widget.Toast.LENGTH_SHORT).show()
-                        onRestart()
-                    } else {
-                        android.widget.Toast.makeText(activity, "Revive stock is already full", android.widget.Toast.LENGTH_SHORT).show()
+                if (!reviveInFlight && !reviveClaimed) {
+                    reviveInFlight = true
+                    val shown = (activity as? cube.run.GameActivity)?.showPlacementRewarded(
+                        "continue_revive",
+                        onReward = {
+                            reviveClaimed = true
+                            if (Progress.grantAdRevive()) {
+                                android.widget.Toast.makeText(activity, "Revive ready for your next run", android.widget.Toast.LENGTH_SHORT).show()
+                                onRestart()
+                            } else {
+                                android.widget.Toast.makeText(activity, "Revive stock is already full", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onFinished = {
+                            reviveInFlight = false
+                            if (!reviveClaimed) reviveButton.isEnabled = true
+                        },
+                    ) ?: false
+                    if (!shown) {
+                        reviveInFlight = false
+                        reviveButton.isEnabled = true
+                        android.widget.Toast.makeText(activity, "Ad not ready. Try again shortly.", android.widget.Toast.LENGTH_SHORT).show()
                     }
-                } ?: false
-                if (!shown) {
-                    reviveButton.isEnabled = true
-                    android.widget.Toast.makeText(activity, "Ad not ready. Try again shortly.", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
             rewardActions.addView(reviveButton, LinearLayout.LayoutParams(-2, -2))
