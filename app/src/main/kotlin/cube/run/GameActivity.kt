@@ -405,7 +405,7 @@ open class GameActivity : AndroidApplication() {
                     ).build()
                     adView.loadAd(
                         request,
-                        object : com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback<com.google.android.libraries.ads.mobile.sdk.banner.BannerAd>() {
+                        object : com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback<com.google.android.libraries.ads.mobile.sdk.banner.BannerAd> {
                             override fun onAdLoaded(ad: com.google.android.libraries.ads.mobile.sdk.banner.BannerAd) {
                                 android.util.Log.d("CubeRushAds", "Test banner loaded")
                             }
