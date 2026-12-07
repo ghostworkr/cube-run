@@ -50,6 +50,7 @@ open class GameActivity : AndroidApplication() {
         }
         hostSession.attach(hud)
         parent.addView(hud, FrameLayout.LayoutParams(-1, -1))
+        applyBannerReservation(hud)
         parent.requestApplyInsets()
         // Block taps during the crossfade, including outside-menu taps, until both trees settle.
         val blocker = View(this).apply { isClickable = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -276,7 +277,10 @@ open class GameActivity : AndroidApplication() {
             }
         }
         root.addView(gameView, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        if (::hud.isInitialized) root.addView(hud, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        if (::hud.isInitialized) {
+            root.addView(hud, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            applyBannerReservation(hud)
+        }
         openingTouch?.let { root.addView(it, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT) }
         var splashHandoff = false
         var sceneReady = false
@@ -308,6 +312,7 @@ open class GameActivity : AndroidApplication() {
                     hud = Hud(this, openingEntrance = true); hud.setBest(Scores.best(SCORE_ID))
                     hud.setOpeningProgress(openingAmount)
                     root.addView(hud, 1, FrameLayout.LayoutParams(-1, -1))
+                    applyBannerReservation(hud)
                     root.requestApplyInsets()
                     session.attach(hud)
                     if (openingAmount >= 1f) openingTouch?.let { root.removeView(it) }
@@ -369,6 +374,16 @@ open class GameActivity : AndroidApplication() {
 
     private var bannerAdView: com.google.android.libraries.ads.mobile.sdk.banner.AdView? = null
     private var bannerAdContainer: FrameLayout? = null
+    private var bannerReservedHeightPx: Int = 0
+
+    /** Keep the adaptive banner outside the HUD's touch/layout area, even when the HUD is created later. */
+    private fun applyBannerReservation(target: Hud) {
+        val params = target.layoutParams as? FrameLayout.LayoutParams ?: return
+        if (params.bottomMargin != bannerReservedHeightPx) {
+            params.bottomMargin = bannerReservedHeightPx
+            target.layoutParams = params
+        }
+    }
 
     /** Google's sample IDs keep development builds on test inventory only. */
     private fun setupTestBanner(root: FrameLayout) {
@@ -385,20 +400,16 @@ open class GameActivity : AndroidApplication() {
                     val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
                     val adSize = com.google.android.libraries.ads.mobile.sdk.banner.AdSize
                         .getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
-                    // Reserve the banner's real adaptive height so bottom HUD/menu controls
-                    // and level pages remain tappable instead of sitting underneath the ad.
-                    if (::hud.isInitialized) {
-                        (hud.layoutParams as? FrameLayout.LayoutParams)?.let { hudParams ->
-                            hudParams.bottomMargin = (adSize.height * resources.displayMetrics.density).toInt()
-                            hud.layoutParams = hudParams
-                        }
-                    }
+                    // Reserve the banner's real adaptive height before it is attached.
+                    // The HUD may be created after this callback during the opening animation.
+                    bannerReservedHeightPx = (adSize.height * resources.displayMetrics.density).toInt()
+                    if (::hud.isInitialized) applyBannerReservation(hud)
                     val adView = com.google.android.libraries.ads.mobile.sdk.banner.AdView(this)
                     val container = FrameLayout(this).apply {
                         setBackgroundColor(android.graphics.Color.rgb(11, 16, 32))
                         addView(adView, FrameLayout.LayoutParams(
                             FrameLayout.LayoutParams.MATCH_PARENT,
-                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT,
                             android.view.Gravity.BOTTOM
                         ))
                     }
@@ -406,7 +417,7 @@ open class GameActivity : AndroidApplication() {
                     bannerAdContainer = container
                     root.addView(container, FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        bannerReservedHeightPx,
                         android.view.Gravity.BOTTOM
                     ))
                     val request = com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest.Builder(
