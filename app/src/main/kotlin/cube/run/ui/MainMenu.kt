@@ -251,11 +251,21 @@ class MainMenu(
         addView(logo)
         addView(bestRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2f) })
     }
+    private val freeCoinsButton = kit.button("FREE COINS", Theme.GOLD, UiKit.Size.SMALL) {
+        val shown = (activity as? cube.run.GameActivity)?.showPlacementRewarded("free_coins") {
+            Progress.addCoins(250)
+            refresh()
+            android.widget.Toast.makeText(activity, "+250 coins added", android.widget.Toast.LENGTH_SHORT).show()
+        } ?: false
+        if (!shown) android.widget.Toast.makeText(activity, "Ad not ready. Try again shortly.", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
     private val middle = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         clipChildren = false; clipToPadding = false
         addView(tapHint)
+        addView(freeCoinsButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12f) })
     }
 
     init {
