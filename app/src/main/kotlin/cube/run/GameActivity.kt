@@ -321,6 +321,7 @@ open class GameActivity : AndroidApplication() {
         // doesn't need Activity's action-bar initialization; Window still sends
         // onContentChanged and requests insets for the entire game/HUD tree.
         window.setContentView(root)
+        setupTestBanner(root)
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             val decor = window.decorView as android.view.ViewGroup
             // DecorView forces status-bar consumption in split screen even with
@@ -365,6 +366,59 @@ open class GameActivity : AndroidApplication() {
     @Deprecated("Legacy Back dispatch")
     override fun onBackPressed() { if (::hud.isInitialized) hud.navigateBack() }
 
+
+    private var bannerAdView: com.google.android.libraries.ads.mobile.sdk.banner.AdView? = null
+    private var bannerAdContainer: FrameLayout? = null
+
+    /** Google's sample IDs keep development builds on test inventory only. */
+    private fun setupTestBanner(root: FrameLayout) {
+        Thread {
+            com.google.android.libraries.ads.mobile.sdk.MobileAds.initialize(
+                applicationContext,
+                com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig.Builder(
+                    "ca-app-pub-3940256099942544~3347511713"
+                ).build()
+            ) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed || bannerAdView != null) return@runOnUiThread
+                    val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+                    val adSize = com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+                        .getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
+                    val adView = com.google.android.libraries.ads.mobile.sdk.banner.AdView(this)
+                    val container = FrameLayout(this).apply {
+                        setBackgroundColor(android.graphics.Color.rgb(11, 16, 32))
+                        addView(adView, FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT,
+                            android.view.Gravity.BOTTOM
+                        ))
+                    }
+                    bannerAdView = adView
+                    bannerAdContainer = container
+                    root.addView(container, FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        android.view.Gravity.BOTTOM
+                    ))
+                    val request = com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest.Builder(
+                        "ca-app-pub-3940256099942544/9214589741", adSize
+                    ).build()
+                    adView.loadAd(
+                        request,
+                        object : com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback<com.google.android.libraries.ads.mobile.sdk.banner.BannerAd>() {
+                            override fun onAdLoaded(ad: com.google.android.libraries.ads.mobile.sdk.banner.BannerAd) {
+                                android.util.Log.d("CubeRushAds", "Test banner loaded")
+                            }
+                            override fun onAdFailedToLoad(adError: com.google.android.libraries.ads.mobile.sdk.common.LoadAdError) {
+                                android.util.Log.w("CubeRushAds", "Test banner failed: $adError")
+                            }
+                        }
+                    )
+                }
+            }
+        }.start()
+    }
+
     private var handedToCrashScreen = false
 
     override fun onDestroy() {
@@ -380,6 +434,10 @@ open class GameActivity : AndroidApplication() {
         // already finishing at onPause. One paused first and destroyed later (backgrounded, then
         // reclaimed or recreated) would otherwise stay reachable through them with the whole game.
         graphics?.clearManagedCaches()
+        bannerAdContainer?.removeView(bannerAdView)
+        bannerAdView?.destroy()
+        bannerAdView = null
+        bannerAdContainer = null
         super.onDestroy()
     }
 
