@@ -88,7 +88,7 @@ object CubeRushAds {
         return runCatching {
             ad.show(activity) { rewardItem ->
                 Log.d(TAG, "Rewarded ad completed at $placement: ${rewardItem.amount}")
-                onReward(rewardItem.amount)
+                activity.runOnUiThread { onReward(rewardItem.amount) }
             }
             true
         }.getOrElse {
