@@ -379,6 +379,7 @@ open class GameActivity : AndroidApplication() {
                     "ca-app-pub-3940256099942544~3347511713"
                 ).build()
             ) {
+                CubeRushAds.initializeAfterSdk()
                 runOnUiThread {
                     if (isFinishing || isDestroyed || bannerAdView != null) return@runOnUiThread
                     val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
@@ -418,6 +419,15 @@ open class GameActivity : AndroidApplication() {
             }
         }.start()
     }
+
+    /** Full-screen ad placements are frequency-managed by the game flow. */
+    fun showPlacementInterstitial(placement: String, onFinished: () -> Unit = {}) {
+        CubeRushAds.showInterstitial(this, placement, onFinished)
+    }
+
+    /** Reward callback is the only path that can grant in-game rewards. */
+    fun showPlacementRewarded(placement: String, onReward: (Int) -> Unit): Boolean =
+        CubeRushAds.showRewarded(this, placement, onReward)
 
     private var handedToCrashScreen = false
 
