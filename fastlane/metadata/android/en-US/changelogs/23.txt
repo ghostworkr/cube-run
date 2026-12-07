@@ -1,0 +1,8 @@
+CUBE RUSH 1.0.3
+
+- Added optional rewarded free coins from the main menu.
+- Added optional double-coins reward on the run results screen.
+- Added rewarded revive stock that starts a fresh run with a revive available.
+- Added interstitial placements for pause, game over, between runs and exit.
+- Added a 90-second interstitial frequency cap.
+- Kept Google test ad IDs for development. No live ad revenue is enabled.
