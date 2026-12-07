@@ -12,10 +12,16 @@
 ## App identity
 - Brand: NextGenX
 - Android application ID: `com.nextgenx.cuberush`
-- Version: 1.0.2 (version code 22)
+- Version: 1.0.3 (version code 23)
 
 ## Ads
-Google Mobile Ads Next-Gen SDK is integrated with Google's official sample app and banner test IDs. Test ads only are enabled in this build; replace them with the app's own AdMob IDs and complete consent/privacy setup before production monetization.
+Google Mobile Ads Next-Gen SDK is integrated with Google's official sample app and test ad unit IDs.
+
+- Adaptive banner: main menu, gameplay, and hosted level/mode pages.
+- Interstitial: player-initiated pause, game over, restart/between runs, and exit; 90-second frequency cap.
+- Rewarded: 250 free coins from the main menu, double the run's already-banked coin total, and one revive stock followed by a fresh run.
+- Rewards are granted only from the SDK's earned-reward callback. If no test ad is ready, the game continues without granting a reward.
+- **Test ads only**: these IDs do not generate revenue. Before production monetization, register the app in AdMob, replace all sample IDs, and complete required consent, privacy-policy, and store disclosures.
 
 ## Android build
 Build the Android app with:
