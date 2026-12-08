@@ -427,10 +427,10 @@ open class GameActivity : AndroidApplication() {
                         request,
                         object : com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback<com.google.android.libraries.ads.mobile.sdk.banner.BannerAd> {
                             override fun onAdLoaded(ad: com.google.android.libraries.ads.mobile.sdk.banner.BannerAd) {
-                                android.util.Log.d("CubeRushAds", "Test banner loaded")
+                                android.util.Log.d("CubeRushAds", "AdMob banner loaded")
                             }
                             override fun onAdFailedToLoad(adError: com.google.android.libraries.ads.mobile.sdk.common.LoadAdError) {
-                                android.util.Log.w("CubeRushAds", "Test banner failed: $adError")
+                                android.util.Log.w("CubeRushAds", "AdMob banner failed: $adError")
                             }
                         }
                     )
