@@ -386,7 +386,7 @@ open class GameActivity : AndroidApplication() {
     }
 
     /** Uses the CUBE RUSH AdMob banner unit configured by the developer. */
-    private fun setupTestBanner(root: FrameLayout) {
+    private fun setupProductionBanner(root: FrameLayout) {
         Thread {
             com.google.android.libraries.ads.mobile.sdk.MobileAds.initialize(
                 applicationContext,
