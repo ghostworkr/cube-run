@@ -10,13 +10,13 @@ import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPr
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
 
 /**
- * Google Mobile Ads Next-Gen test inventory for CUBE RUSH.
+ * Google Mobile Ads production inventory for CUBE RUSH.
  * Rewards are granted only from Google's rewarded callback.
  */
 object CubeRushAds {
     private const val TAG = "CubeRushAds"
-    private const val INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
-    private const val REWARDED_ID = "ca-app-pub-3940256099942544/5224354917"
+    private const val INTERSTITIAL_ID = "ca-app-pub-2409245129826558/9768837829"
+    private const val REWARDED_ID = "ca-app-pub-2409245129826558/1068607765"
     @Volatile private var initialized = false
     @Volatile private var lastInterstitialAt = 0L
     @Volatile private var rewardedShowing = false
