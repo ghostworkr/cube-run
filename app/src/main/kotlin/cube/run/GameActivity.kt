@@ -326,7 +326,7 @@ open class GameActivity : AndroidApplication() {
         // doesn't need Activity's action-bar initialization; Window still sends
         // onContentChanged and requests insets for the entire game/HUD tree.
         window.setContentView(root)
-        setupTestBanner(root)
+        setupProductionBanner(root)
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             val decor = window.decorView as android.view.ViewGroup
             // DecorView forces status-bar consumption in split screen even with
@@ -385,13 +385,13 @@ open class GameActivity : AndroidApplication() {
         }
     }
 
-    /** Google's sample IDs keep development builds on test inventory only. */
+    /** Uses the CUBE RUSH AdMob banner unit configured by the developer. */
     private fun setupTestBanner(root: FrameLayout) {
         Thread {
             com.google.android.libraries.ads.mobile.sdk.MobileAds.initialize(
                 applicationContext,
                 com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig.Builder(
-                    "ca-app-pub-3940256099942544~3347511713"
+                    "ca-app-pub-2409245129826558~4289988275"
                 ).build()
             ) {
                 CubeRushAds.initializeAfterSdk()
@@ -421,7 +421,7 @@ open class GameActivity : AndroidApplication() {
                         android.view.Gravity.BOTTOM
                     ))
                     val request = com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest.Builder(
-                        "ca-app-pub-3940256099942544/9214589741", adSize
+                        "ca-app-pub-2409245129826558/1239998151", adSize
                     ).build()
                     adView.loadAd(
                         request,
