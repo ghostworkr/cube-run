@@ -37,7 +37,7 @@ class SettingsView(
     private val openUpdateNotes: () -> Unit,
     private val devChanged: () -> Unit,
     /** Dev mode and the section explorer: debug builds only. */
-    devTools: Boolean = BuildConfig.DEBUG,
+    devTools: Boolean = false,
     onClosed: () -> Unit,
 ) : Page(activity, kit, activity.getString(R.string.settings_title), dark = false, onClosed = onClosed) {
 

@@ -98,10 +98,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew assembleRelease bundleRelease --stacktrace
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk cube-run-latest-main.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk cube-run-latest-main.apk
+          cp app/build/outputs/bundle/release/app-release.aab cube-rush-latest-main.aab
 
       - name: Update the latest-main prerelease
         env:
@@ -113,11 +115,11 @@ jobs:
 
           Replaced on every push to main. Release-signed like the GitHub releases, so it installs over them."
           if gh release view latest-main > /dev/null 2>&1; then
-            gh release upload latest-main cube-run-latest-main.apk --clobber
+            gh release upload latest-main cube-run-latest-main.apk cube-rush-latest-main.aab --clobber
             gh release edit latest-main --prerelease --latest=false \
               --title "Cube Run (latest main build)" --notes "$notes"
           else
-            gh release create latest-main cube-run-latest-main.apk --prerelease --latest=false \
+            gh release create latest-main cube-run-latest-main.apk cube-rush-latest-main.aab --prerelease --latest=false \
               --title "Cube Run (latest main build)" --notes "$notes"
           fi
 
