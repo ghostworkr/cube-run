@@ -69,7 +69,7 @@ class MainMenu(
         clipChildren = false; clipToPadding = false
         rotation = -4f
         addView(word("CUBE", Theme.WHITE), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        addView(word("RUN", Theme.YELLOW), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = -dp(18f) })
+        addView(word("RUSH", Theme.YELLOW), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = -dp(18f) })
     }
 
     /** The letters ripple: each bobs and tilts a little out of step with its neighbour. */
