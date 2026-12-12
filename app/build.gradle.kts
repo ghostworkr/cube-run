@@ -31,7 +31,7 @@ android {
     val performanceRelease = providers.gradleProperty("performanceRelease").orNull == "true"
     testBuildType = if (performanceRelease) "release" else "debug"
     namespace = "cube.run"
-    compileSdk = 35
+    compileSdk = 36
 
     buildFeatures {
         buildConfig = true
@@ -43,9 +43,9 @@ android {
     defaultConfig {
         applicationId = "com.nextgenx.cuberush"
         minSdk = 28
-        targetSdk = 35
-        versionCode = 23
-        versionName = "1.0.3"
+        targetSdk = 36
+        versionCode = 24
+        versionName = "1.0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "JACKPOT_TEST_WORLD", "false")
         buildConfigField("boolean", "PERFORMANCE_TEST", "false")
