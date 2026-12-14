@@ -44,8 +44,8 @@ android {
         applicationId = "com.nextgenx.cuberush"
         minSdk = 28
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.0.4"
+        versionCode = 25
+        versionName = "1.0.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "JACKPOT_TEST_WORLD", "false")
         buildConfigField("boolean", "PERFORMANCE_TEST", "false")
